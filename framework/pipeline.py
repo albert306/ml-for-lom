@@ -5,6 +5,7 @@ from sklearn.pipeline import Pipeline
 
 from .options import *
 from .models import get_clf_default_params, get_clf_with_params
+from .hierarchical import HierarchicalClassifier
 
 
 class PipelineBuilder:
@@ -52,8 +53,20 @@ class PipelineBuilder:
         else: # NONE
             return "passthrough"
 
+    def get_classifier(self, classifier: Classifier, trial=None, prefix: str = ""):
+        if trial:
+            return get_clf_with_params(classifier, trial, prefix=prefix)
+        return get_clf_default_params(classifier)
+
     def build(self, config: ExperimentConfig, trial=None):
-        clf = get_clf_with_params(config.classifier, trial) if trial else get_clf_default_params(config.classifier)
+        if config.hierarchical:
+            clf = HierarchicalClassifier(
+                top_estimator=self.get_classifier(config.classifier, trial, prefix="top_"),
+                qualitative_estimator=self.get_classifier(config.classifier, trial, prefix="qualitative_"),
+                quantitative_estimator=self.get_classifier(config.classifier, trial, prefix="quantitative_"),
+            )
+        else:
+            clf = self.get_classifier(config.classifier, trial)
 
         return Pipeline([
             ("selector", self.get_feature_subset_transformer(config.feature_subset)),

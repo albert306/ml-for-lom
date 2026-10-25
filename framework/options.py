@@ -34,10 +34,12 @@ class ExperimentConfig:
     feature_subset: FeatureSubset
     scaling: Scaling
     n_optuna_trials: int = 0
+    hierarchical: bool = False
 
     def to_dict(self):
         return {
             "classifier": self.classifier.value,
+            "hierarchical": self.hierarchical,
             "imputation": self.imputation.value,
             "feature_subset": self.feature_subset.value,
             "scaling": self.scaling.value,

@@ -18,7 +18,7 @@ class ResultStore:
         if os.path.exists("../results/experiment_results.csv"):
             self.results_df = pd.read_csv("../results/experiment_results.csv", converters={"hyperparameters": json.loads})
         else:
-            self.results_df = pd.DataFrame(columns=["classifier", "imputation", "feature_subset", "scaling", "n_optuna_trials", "hyperparameters"])
+            self.results_df = pd.DataFrame(columns=["classifier", "hierarchical", "imputation", "feature_subset", "scaling", "n_optuna_trials", "hyperparameters"])
     
     def save(self):
         self.results_df.assign(
@@ -31,13 +31,14 @@ class ResultStore:
 
         self.results_df = pd.concat([self.results_df, run_record], ignore_index=True)
         self.results_df = self.results_df.drop_duplicates(
-            subset=["classifier", "imputation", "feature_subset", "scaling", "n_optuna_trials"], 
+            subset=["classifier", "hierarchical", "imputation", "feature_subset", "scaling", "n_optuna_trials"], 
             keep="last"
         )
 
     def get_results(
             self,
             classifier=None,
+            hierarchical=None,
             imputation=None,
             feature_subset=None,
             scaling=None,
@@ -52,6 +53,8 @@ class ResultStore:
 
         if classifier is not None:
             df = df[df["classifier"] == classifier.value]
+        if hierarchical is not None:
+            df = df[df["hierarchical"] == hierarchical]
         if imputation is not None:
             df = df[df["imputation"] == imputation.value]
         if feature_subset is not None:
@@ -65,6 +68,7 @@ class ResultStore:
     def best_entry(
             self,
             classifier,
+            hierarchical=None,
             imputation=None,
             feature_subset=None,
             scaling=None,
@@ -74,6 +78,7 @@ class ResultStore:
 
         df = self.get_results(
             classifier=classifier,
+            hierarchical=hierarchical,
             imputation=imputation,
             feature_subset=feature_subset,
             scaling=scaling,
